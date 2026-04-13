@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOONLIGHT CENTER — 8-PHASE BREACH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══ GLOBAL BACKGROUND ═══ -->
+<canvas id="matrix-rain"></canvas>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<!-- ═══ PHASE HUD (shown during gameplay) ═══ -->
+<div id="phase-hud" class="hud hidden">
+  <div class="hud-left">
+    <div class="hud-phase-num" id="hud-phase-num">PHASE 1/8</div>
+    <div class="hud-phase-name" id="hud-phase-name">LOADING</div>
+  </div>
+  <div class="hud-center">
+    <div class="hud-timer-label">TIME REMAINING</div>
+    <div class="hud-timer" id="hud-timer">60.0</div>
+    <div class="hud-timer-bar-wrap"><div class="hud-timer-bar" id="hud-timer-bar"></div></div>
+  </div>
+  <div class="hud-right">
+    <div class="hud-diff" id="hud-diff">HARD</div>
+    <div class="hud-dots" id="hud-dots">○○○○○○○○</div>
+    <button id="btn-hud-reset" class="hud-reset-btn">⟵ MENU</button>
+  </div>
+</div>
+
+<!-- ═══ GLOBAL BGM BUTTON ═══ -->
+<button id="btn-bgm" class="bgm-btn" title="Toggle Background Music">♪</button>
+
+<!-- ═══════════════════════════════════ -->
+<!--            SCREENS                 -->
+<!-- ═══════════════════════════════════ -->
+
+<!-- START SCREEN -->
+<div id="screen-start" class="screen active">
+  <div class="panel panel-start">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="start-eyebrow">◈ SYSTEM INFILTRATION PROTOCOL v9.1 ◈</div>
+    <div class="glitch-title" data-text="MOONLIGHT CENTER">MOONLIGHT CENTER</div>
+    <div class="start-sub">8-PHASE BREACH SEQUENCE INITIALIZED</div>
+    <div class="start-info-grid">
+      <div class="sinfo-row"><span class="sinfo-label">PHASES</span><span class="sinfo-val">8 × RANDOMIZED ORDER</span></div>
+      <div class="sinfo-row"><span class="sinfo-label">FAIL RULE</span><span class="sinfo-val">RESTART FROM PHASE 1</span></div>
+      <div class="sinfo-row"><span class="sinfo-label">SCORING</span><span class="sinfo-val">TOTAL + AVG TIME</span></div>
+      <div class="sinfo-row"><span class="sinfo-label">DIFFICULTY</span><span class="sinfo-val">EASY → MEDIUM → HARD</span></div>
+    </div>
+    <button id="btn-start" class="btn-primary">▶ INITIALIZE BREACH</button>
+    <button id="btn-leaderboard" class="btn-secondary">◈ BREACH RECORDS</button>
+  </div>
+</div>
+
+<!-- TRANSITION SCREEN -->
+<div id="screen-transition" class="screen">
+  <div class="panel panel-transition">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="tr-eyebrow" id="tr-phase-num">PHASE 01 / 08</div>
+    <div class="tr-title" id="tr-phase-name">LOADING...</div>
+    <div class="tr-diff" id="tr-diff">●●● HARD</div>
+    <div class="tr-divider"></div>
+    <div class="tr-timer-label">TIME LIMIT</div>
+    <div class="tr-timer-val" id="tr-timer-val">90s</div>
+    <div class="tr-bar-wrap"><div class="tr-bar-fill" id="tr-bar-fill"></div></div>
+    <div class="tr-status" id="tr-status">LOADING NODE...</div>
+  </div>
+</div>
+
+<!-- GAME OVER SCREEN -->
+<div id="screen-gameover" class="screen">
+  <div class="panel panel-gameover">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="go-skull">⛔</div>
+    <div class="go-title">BREACH FAILED</div>
+    <div class="go-phase-info" id="go-phase-info">FAILED ON PHASE 3 — CODE MATRIX</div>
+    <div class="go-reason" id="go-reason">TIME EXPIRED</div>
+    <div class="go-stats" id="go-stats"></div>
+    <button id="btn-retry" class="btn-primary">▶ RETRY BREACH</button>
+    <button id="btn-go-menu" class="btn-secondary">← MAIN MENU</button>
+  </div>
+</div>
+
+<!-- CHOICE SCREEN -->
+<div id="screen-choice" class="screen">
+  <div class="panel panel-choice">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="choice-eyebrow">◈ ALL 8 NODES BREACHED ◈</div>
+    <div class="choice-title">CLAIM YOUR REWARD</div>
+    <div class="choice-sub">YOU HAVE FULL ACCESS TO THE SYSTEM.<br>CHOOSE YOUR PRIZE — CHOOSE WISELY.</div>
+    <div class="choice-cards">
+      <button id="btn-choice-fly" class="choice-card">
+        <div class="choice-icon">🦅</div>
+        <div class="choice-label">ABILITY TO FLY</div>
+        <div class="choice-desc">Defy gravity. Soar above the world. No aircraft needed — just will.</div>
+      </button>
+      <div class="choice-vs">VS</div>
+      <button id="btn-choice-money" class="choice-card choice-card-money">
+        <div class="choice-icon">💰</div>
+        <div class="choice-label">$20 Million</div>
+        <div class="choice-desc">Liquid wealth. Maximum financial freedom. No strings attached.</div>
+      </button>
+    </div>
+    <div class="choice-warning">⚠ THIS CHOICE IS PERMANENT AND WILL BE RECORDED</div>
+  </div>
+</div>
+
+<!-- COMPLETE SCREEN -->
+<div id="screen-complete" class="screen">
+  <div class="panel panel-complete">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="cp-glyph">✅</div>
+    <div class="cp-title">SYSTEM BREACHED</div>
+    <div class="cp-sub">ALL 8 NODES COMPROMISED</div>
+    <div class="cp-choice-badge" id="cp-choice-badge"></div>
+    <div class="cp-stats" id="cp-stats"></div>
+    <div class="cp-rank" id="cp-rank"></div>
+    <button id="btn-cp-play" class="btn-primary">▶ NEW BREACH</button>
+    <button id="btn-cp-lb" class="btn-secondary">◈ LEADERBOARD</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD SCREEN -->
+<div id="screen-leaderboard" class="screen">
+  <div class="panel panel-leaderboard">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="panel-title">◈ BREACH RECORDS ◈</div>
+    <div id="leaderboard-list"></div>
+    <button id="btn-lb-reset" class="btn-secondary lb-reset-btn">⛔ CLEAR ALL RECORDS</button>
+    <button id="btn-lb-back" class="btn-secondary">← BACK</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--          PHASE CONTAINERS          -->
+<!-- ═══════════════════════════════════ -->
+
+<!-- ── PHASE: UNBLOCK.EXE ── -->
+<div id="phase-unblock" class="phase-container hidden">
+  <div class="phase-panel">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="phase-title">UNBLOCK.EXE</div>
+    <div class="phase-desc">SLIDE BLOCKS · MOVE <span class="hl">TARGET</span> TO THE EXIT →</div>
+    <div class="unblock-wrap">
+      <div id="unblock-board"></div>
+    </div>
+    <div id="unblock-msg" class="phase-msg"></div>
+  </div>
+</div>
+
+<!-- ── PHASE: CODE MATRIX ── -->
+<div id="phase-codematrix" class="phase-container hidden">
+  <div class="phase-panel phase-wide">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="phase-title">CODE MATRIX</div>
+    <div class="phase-desc">FIND THE TARGET SEQUENCE IN ORDER · USE ARROWS + ENTER OR CLICK</div>
+    <div class="cm-connecting">◈ CONNECTING TO HOST ◈</div>
+    <div class="cm-seq" id="cm-target-display"></div>
+    <div class="divider"></div>
+    <div id="cm-code-grid"></div>
+    <div class="divider"></div>
+    <div class="cm-status-bar">
+      <div class="cm-dots" id="cm-progress-dots"></div>
+      <div id="cm-status-text" class="cm-status">AWAITING INPUT</div>
+      <div class="cm-err-row" id="cm-mistakes-row"><span class="err-lbl">ERR</span></div>
+    </div>
+    <div class="nav-hint">↑↓←→ MOVE &nbsp;·&nbsp; ENTER SELECT &nbsp;·&nbsp; CLICK CELL</div>
+  </div>
+</div>
+
+<!-- ── PHASE: GRID ESCAPE ── -->
+<div id="phase-gridescape" class="phase-container hidden">
+  <div class="phase-panel">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="phase-title">GRID ESCAPE</div>
+    <div class="phase-desc">REACH THE EXIT · AVOID THE SENTINEL</div>
+    <div class="ge-wrap">
+      <div id="ge-grid"></div>
+      <div id="ge-overlay" class="ge-overlay">
+        <div class="ge-ov-title" id="ge-ov-title"></div>
+        <div class="ge-ov-sub" id="ge-ov-sub"></div>
+      </div>
+    </div>
+    <div class="ge-legend">
+      <span class="leg-item"><span class="l-green-dot"></span>YOU</span>
+      <span class="leg-item"><span class="l-red-dot"></span>SENTINEL</span>
+      <span class="leg-item"><span class="l-door-sq"></span>EXIT</span>
+    </div>
+    <div class="nav-hint">↑ ↓ ← → ARROW KEYS TO MOVE</div>
+  </div>
+</div>
+
+<!-- ── PHASE: MATH NODE ── -->
+<div id="phase-mathnode" class="phase-container hidden">
+  <div class="phase-panel">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="phase-title">MATH NODE</div>
+    <div class="phase-desc">SOLVE THE EQUATION · Orders of Operation</div>
+    <div class="terminal-out" id="mn-output"></div>
+    <div class="term-input-line">
+      <span class="prompt">&gt;</span>
+      <input id="mn-input" type="number" placeholder="ENTER NUMERIC ANSWER...">
+    </div>
+  </div>
+</div>
+
+<!-- ── PHASE: MORSE DECODE ── -->
+<div id="phase-morse" class="phase-container hidden">
+  <div class="phase-panel phase-morse-panel">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="phase-title">MORSE DECODE</div>
+    <div class="phase-desc">DECODE THE TRANSMISSION · NO SPACES IN ANSWER</div>
+    <div class="morse-display" id="morse-display"></div>
+    <div class="morse-cheat">
+      <div class="cheat-hdr">◈ MORSE REFERENCE ◈</div>
+      <div class="cheat-grid" id="morse-cheat-grid"></div>
+    </div>
+    <div class="term-input-line">
+      <span class="prompt">&gt;</span>
+      <input id="morse-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ENTER DECODED WORD/PHRASE (no spaces)...">
+      <button id="morse-submit" class="inline-btn">TRANSMIT</button>
+    </div>
+    <div id="morse-result" class="phase-msg"></div>
+  </div>
+</div>
+
+<!-- ── PHASE: QUIZ MOONLIGHTER ── -->
+<div id="phase-quizmoon" class="phase-container hidden">
+  <div class="phase-panel">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="phase-title">INTEL QUERY</div>
+    <div class="phase-desc">SELECT THE CORRECT ANSWER — ONE CHANCE</div>
+    <div class="quiz-q" id="moon-question"></div>
+    <div class="quiz-answers" id="moon-answers"></div>
+    <div id="moon-result" class="phase-msg"></div>
+  </div>
+</div>
+
+<!-- ── PHASE: QUIZ POLARIS ── -->
+<div id="phase-quizpolaris" class="phase-container hidden">
+  <div class="phase-panel">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="phase-title">INTEL QUERY</div>
+    <div class="phase-desc">SELECT THE CORRECT ANSWER — ONE CHANCE</div>
+    <div class="quiz-q" id="polaris-question"></div>
+    <div class="quiz-answers" id="polaris-answers"></div>
+    <div id="polaris-result" class="phase-msg"></div>
+  </div>
+</div>
+
+<!-- ── PHASE: QUIZ TO THE MOON ── -->
+<div id="phase-tomoon" class="phase-container hidden">
+  <div class="phase-panel">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="phase-title">TO THE MOON</div>
+    <div class="phase-desc">FINAL INTEL QUERY — THINK CAREFULLY</div>
+    <div class="quiz-q" id="tomoon-question"></div>
+    <div class="quiz-answers" id="tomoon-answers"></div>
+    <div id="tomoon-result" class="phase-msg"></div>
+  </div>
+</div>
+
+<!-- NAME ENTRY SCREEN -->
+<div id="screen-nameentry" class="screen">
+  <div class="panel panel-nameentry">
+    <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div class="ne-eyebrow">◈ BREACH COMPLETE ◈</div>
+    <div class="ne-title">RECORD YOUR IDENTITY</div>
+    <div class="ne-sub">YOUR BREACH WILL BE LOGGED IN THE RECORDS.<br>ENTER YOUR OPERATOR NAME.</div>
+    <div class="ne-choice-display" id="ne-choice-display"></div>
+    <div class="ne-input-wrap">
+      <span class="prompt">&gt;</span>
+      <input id="ne-name-input" type="text" maxlength="18" placeholder="OPERATOR NAME (leave blank for ANON)...">
+    </div>
+    <button id="btn-ne-confirm" class="btn-primary">▶ CONFIRM &amp; CLAIM REWARD</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
