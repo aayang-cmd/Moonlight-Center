@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   HACKNET.EXE — game.js
+   MOONLIGHT CENTER — game.js
    8-Phase Hacker Breach System
    Phases: Unblock | Code Matrix | Grid Escape | Math Node
            Morse Decode | Quiz Moon | Quiz Polaris | To The Moon
